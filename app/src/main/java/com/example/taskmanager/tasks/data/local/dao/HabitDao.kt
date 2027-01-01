@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import com.example.taskmanager.tasks.data.local.entity.HabitCompletionEntity
 import com.example.taskmanager.tasks.data.local.entity.HabitEntity
 import kotlinx.coroutines.flow.Flow
@@ -22,7 +23,7 @@ interface HabitDao {
     @Query("SELECT * FROM habit_completions ORDER BY dateEpochDay DESC")
     suspend fun getAllCompletionsOnce(): List<HabitCompletionEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertHabit(habit: HabitEntity): Long
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

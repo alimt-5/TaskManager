@@ -211,13 +211,3 @@ app/src/main/java/com/example/taskmanager/
 ```
 
 The Gradle wrapper downloads from a mirror (`maven.myket.ir`). If it is unreachable for you, change `distributionUrl` in `gradle/wrapper/gradle-wrapper.properties` to the official Gradle URL.
-
-## Known limitations
-
-- Editing a habit can erase its check-in history, because the habit is saved with a `REPLACE` insert that triggers the cascading delete.
-- Reminders may arrive late, since WorkManager does not guarantee exact timing.
-- Widgets refresh when data changes, not automatically at midnight.
-- Habits are daily only; there are no custom schedules or recurring tasks.
-- Categories are fixed.
-- The interface is English only and left-to-right.
-- There are no meaningful automated tests yet.

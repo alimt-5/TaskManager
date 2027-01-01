@@ -12,6 +12,7 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.LocalSize
+import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -81,11 +82,12 @@ class TaskManagerGlanceWidget : GlanceAppWidget() {
                     }
                 }
                 Spacer(GlanceModifier.height(6.dp))
-                Row(GlanceModifier.fillMaxWidth().height(7.dp).background(Color(0xFF34483B)).cornerRadius(8.dp)) {
-                    if (progress > 0f) {
-                        Box(GlanceModifier.width((progress.coerceIn(0f, 1f) * 180f).dp).height(7.dp).background(Color(0xFF9ED2B2)).cornerRadius(8.dp)) {}
-                    }
-                }
+                LinearProgressIndicator(
+                    progress = progress,
+                    modifier = GlanceModifier.fillMaxWidth().height(7.dp),
+                    color = ColorProvider(Color(0xFF9ED2B2)),
+                    backgroundColor = ColorProvider(Color(0xFF34483B))
+                )
                 Spacer(GlanceModifier.height(5.dp))
                 Text("$completed of $total completed", style = TextStyle(color = ColorProvider(Color(0xFFB8C8BD)), fontSize = 11.sp))
                 Spacer(GlanceModifier.height(6.dp))

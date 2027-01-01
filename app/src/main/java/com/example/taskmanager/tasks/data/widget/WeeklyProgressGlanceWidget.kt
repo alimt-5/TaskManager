@@ -66,7 +66,14 @@ class WeeklyProgressGlanceWidget : GlanceAppWidget() {
 
         provideContent {
             val widgetSize = LocalSize.current
-            val visibleDays = if (widgetSize.height >= 220.dp) snapshot else snapshot.takeLast(5)
+            val visibleDays = snapshot.takeLast(
+                when {
+                    widgetSize.height >= 280.dp -> 7
+                    widgetSize.height >= 230.dp -> 5
+                    widgetSize.height >= 180.dp -> 3
+                    else -> 2
+                }
+            )
             Column(
                 modifier = GlanceModifier.fillMaxSize().background(Color(0xFF282438)).cornerRadius(24.dp)
                     .padding(16.dp).clickable(actionStartActivity<MainActivity>()),

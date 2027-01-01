@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.taskmanager.tasks.domain.model.Habit
+import com.example.taskmanager.tasks.presentation.state.todayFlow
 import com.example.taskmanager.tasks.presentation.viewmodel.HabitViewModel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -66,7 +67,7 @@ private val habitPalette = listOf(
 @Composable
 fun HabitScreen(viewModel: HabitViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val today = LocalDate.now()
+    val today by remember { todayFlow() }.collectAsStateWithLifecycle(LocalDate.now())
     val todayEpoch = today.toEpochDay()
     val completionsByHabit = remember(state.completions) {
         state.completions.groupBy { it.habitId }.mapValues { (_, rows) -> rows.map { it.dateEpochDay }.toSet() }
@@ -75,13 +76,15 @@ fun HabitScreen(viewModel: HabitViewModel = hiltViewModel()) {
     val weekStart = today.minusDays(6)
     val checkInsThisWeek = state.completions.count { it.dateEpochDay in weekStart.toEpochDay()..todayEpoch }
     var editorOpen by rememberSaveable { mutableStateOf(false) }
-    var editingHabit by remember { mutableStateOf<Habit?>(null) }
+    var editingHabitId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val editingHabit = state.habits.firstOrNull { it.id == editingHabitId }
     var analyticsHabit by remember { mutableStateOf<Habit?>(null) }
+    var habitToDeleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     Scaffold(
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                onClick = { editingHabit = null; editorOpen = true },
+                onClick = { editingHabitId = null; editorOpen = true },
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
                 text = { Text("New habit") }
             )
@@ -153,8 +156,8 @@ fun HabitScreen(viewModel: HabitViewModel = hiltViewModel()) {
                         completedDays = completionsByHabit[habit.id].orEmpty(),
                         today = today,
                         onToggleDay = { day, checked -> viewModel.setDoneToday(habit.id, checked, day.toEpochDay()) },
-                        onEdit = { editingHabit = habit; editorOpen = true },
-                        onDelete = { viewModel.delete(habit.id) },
+                        onEdit = { editingHabitId = habit.id; editorOpen = true },
+                        onDelete = { habitToDeleteId = habit.id },
                         onAnalytics = { analyticsHabit = habit }
                     )
                 }
@@ -163,14 +166,14 @@ fun HabitScreen(viewModel: HabitViewModel = hiltViewModel()) {
         }
     }
 
-    if (editorOpen) {
+    if (editorOpen && (editingHabitId == null || editingHabit != null)) {
         HabitEditorDialog(
             habit = editingHabit,
-            onDismiss = { editorOpen = false; editingHabit = null },
+            onDismiss = { editorOpen = false; editingHabitId = null },
             onSave = { title, description, color ->
                 viewModel.save(editingHabit?.id, title, description, color)
                 editorOpen = false
-                editingHabit = null
+                editingHabitId = null
             }
         )
     }
@@ -181,6 +184,22 @@ fun HabitScreen(viewModel: HabitViewModel = hiltViewModel()) {
             completedDays = completionsByHabit[habit.id].orEmpty(),
             today = today,
             onDismiss = { analyticsHabit = null }
+        )
+    }
+    habitToDeleteId?.let { id ->
+        AlertDialog(
+            onDismissRequest = { habitToDeleteId = null },
+            title = { Text("Delete habit?") },
+            text = { Text("Its check-in history will also be deleted.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.delete(id)
+                    habitToDeleteId = null
+                }) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { habitToDeleteId = null }) { Text("Cancel") }
+            }
         )
     }
 }
@@ -285,9 +304,9 @@ private fun HabitEditorDialog(
     onDismiss: () -> Unit,
     onSave: (String, String, Long) -> Unit
 ) {
-    var title by remember(habit?.id) { mutableStateOf(habit?.title.orEmpty()) }
-    var description by remember(habit?.id) { mutableStateOf(habit?.description.orEmpty()) }
-    var selectedColor by remember(habit?.id) { mutableStateOf(habit?.colorArgb ?: habitPalette.first()) }
+    var title by rememberSaveable(habit?.id) { mutableStateOf(habit?.title.orEmpty()) }
+    var description by rememberSaveable(habit?.id) { mutableStateOf(habit?.description.orEmpty()) }
+    var selectedColor by rememberSaveable(habit?.id) { mutableStateOf(habit?.colorArgb ?: habitPalette.first()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

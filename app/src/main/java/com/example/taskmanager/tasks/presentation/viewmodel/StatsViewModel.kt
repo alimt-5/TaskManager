@@ -12,6 +12,7 @@ import com.example.taskmanager.tasks.presentation.state.BreakdownItem
 import com.example.taskmanager.tasks.presentation.state.DailyPerformance
 import com.example.taskmanager.tasks.presentation.state.StatsUiState
 import com.example.taskmanager.tasks.presentation.state.WeekdayActivity
+import com.example.taskmanager.tasks.presentation.state.todayFlow
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -31,16 +32,18 @@ class StatsViewModel @Inject constructor(
     observeCompletions: ObserveHabitCompletionsUseCase
 ) : ViewModel() {
 
-    val uiState = combine(getTasks(), observeHabits(), observeCompletions()) { tasks, habits, completions ->
-        buildStats(tasks, habits.size, completions)
+    val uiState = combine(
+        getTasks(), observeHabits(), observeCompletions(), todayFlow()
+    ) { tasks, habits, completions, today ->
+        buildStats(tasks, habits.size, completions, today)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StatsUiState())
 
     private fun buildStats(
         tasks: List<Task>,
         totalHabits: Int,
-        completions: List<HabitCompletion>
+        completions: List<HabitCompletion>,
+        today: LocalDate
     ): StatsUiState {
-        val today = LocalDate.now()
         val zone = ZoneId.systemDefault()
         val todayEpoch = today.toEpochDay()
         val weekStart = today.minusDays(6).toEpochDay()

@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,29 +40,29 @@ fun AddEditTaskDialog(
 
     val context = LocalContext.current
 
-    var title by remember(task?.id) {
+    var title by rememberSaveable(task?.id) {
         mutableStateOf(task?.title.orEmpty())
     }
 
-    var category by remember(task?.id) {
+    var category by rememberSaveable(task?.id) {
         mutableStateOf(task?.category ?: "Personal")
     }
 
-    var priority by remember(task?.id) {
+    var priority by rememberSaveable(task?.id) {
         mutableStateOf(task?.priority ?: "Medium")
     }
 
-    var dueDate by remember(task?.id) {
+    var dueDate by rememberSaveable(task?.id) {
         mutableStateOf(task?.dueDate)
     }
 
-    var reminderAt by remember(task?.id) {
+    var reminderAt by rememberSaveable(task?.id) {
         mutableStateOf(task?.reminderAt)
     }
-
+    val reminderChanged = reminderAt != task?.reminderAt
     val validationError = when {
 
-        reminderAt != null && reminderAt!! <= System.currentTimeMillis() -> {
+        reminderChanged && reminderAt != null && reminderAt!! <= System.currentTimeMillis() -> {
             "Reminder must be in the future."
         }
 

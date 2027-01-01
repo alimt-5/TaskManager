@@ -1,5 +1,6 @@
 package com.example.taskmanager.tasks.presentation.screen
 
+import androidx.compose.material3.AlertDialog
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -56,6 +57,7 @@ import com.example.taskmanager.tasks.presentation.state.TaskCategoryFilter
 import com.example.taskmanager.tasks.presentation.state.TaskFilter
 import com.example.taskmanager.tasks.presentation.state.TaskSortOption
 import com.example.taskmanager.tasks.presentation.state.TaskUiEvent
+import com.example.taskmanager.tasks.presentation.state.todayFlow
 import com.example.taskmanager.tasks.presentation.viewmodel.TaskViewModel
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -74,7 +76,9 @@ fun TaskListRoute(viewModel: TaskViewModel = hiltViewModel()) {
     var selectedSort by rememberSaveable { mutableStateOf(TaskSortOption.MANUAL) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var showDialog by rememberSaveable { mutableStateOf(false) }
-    var editingTask by remember { mutableStateOf<Task?>(null) }
+    var editingTaskId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val editingTask = tasks.firstOrNull { it.id == editingTaskId }
+    var taskToDeleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -103,10 +107,10 @@ fun TaskListRoute(viewModel: TaskViewModel = hiltViewModel()) {
         onFilterChange = { selectedFilter = it },
         onCategoryChange = { selectedCategory = it },
         onSortChange = { selectedSort = it },
-        onAddClick = { editingTask = null; showDialog = true },
+        onAddClick = { editingTaskId = null; showDialog = true },
         onToggleTask = viewModel::toggleTask,
-        onEditTask = { editingTask = it; showDialog = true },
-        onDeleteTask = { viewModel.deleteTask(it.id) },
+        onEditTask = { editingTaskId = it.id; showDialog = true },
+        onDeleteTask = { taskToDeleteId = it.id },
         onMoveUp = { viewModel.moveTask(it.id, TaskMoveDirection.UP) },
         onMoveDown = { viewModel.moveTask(it.id, TaskMoveDirection.DOWN) }
     )
@@ -114,7 +118,7 @@ fun TaskListRoute(viewModel: TaskViewModel = hiltViewModel()) {
     if (showDialog) {
         AddEditTaskDialog(
             task = editingTask,
-            onDismiss = { showDialog = false; editingTask = null },
+            onDismiss = { showDialog = false; editingTaskId = null },
             onSave = { data ->
                 if (data.reminderAt != null && Build.VERSION.SDK_INT >= 33 &&
                     ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -124,7 +128,23 @@ fun TaskListRoute(viewModel: TaskViewModel = hiltViewModel()) {
                 val current = editingTask
                 if (current == null) viewModel.addTask(data) else viewModel.updateTask(current, data)
                 showDialog = false
-                editingTask = null
+                editingTaskId = null
+            }
+        )
+    }
+    taskToDeleteId?.let { id ->
+        AlertDialog(
+            onDismissRequest = { taskToDeleteId = null },
+            title = { Text("Delete task?") },
+            text = { Text("This action cannot be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteTask(id)
+                    taskToDeleteId = null
+                }) { Text("Delete") }
+            },
+            dismissButton = {
+                TextButton(onClick = { taskToDeleteId = null }) { Text("Cancel") }
             }
         )
     }
@@ -151,7 +171,7 @@ private fun TaskListScreen(
 ) {
     var sortMenuExpanded by rememberSaveable { mutableStateOf(false) }
     val zone = remember { ZoneId.systemDefault() }
-    val today = LocalDate.now()
+    val today by remember { todayFlow() }.collectAsStateWithLifecycle(LocalDate.now())
     val activeCount = tasks.count { !it.isCompleted }
     val doneCount = tasks.count { it.isCompleted }
 

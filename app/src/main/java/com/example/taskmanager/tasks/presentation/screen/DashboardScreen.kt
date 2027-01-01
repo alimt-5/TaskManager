@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.taskmanager.tasks.domain.model.Task
+import com.example.taskmanager.tasks.presentation.state.todayFlow
 import com.example.taskmanager.tasks.presentation.viewmodel.HabitViewModel
 import com.example.taskmanager.tasks.presentation.viewmodel.TaskViewModel
 import java.time.Instant
@@ -63,7 +64,7 @@ fun DashboardScreen(
 ) {
     val tasks by taskViewModel.tasks.collectAsStateWithLifecycle()
     val habitState by habitViewModel.uiState.collectAsStateWithLifecycle()
-    val today = LocalDate.now()
+    val today by remember { todayFlow() }.collectAsStateWithLifecycle(LocalDate.now())
     val todayEpoch = today.toEpochDay()
     val zone = remember { ZoneId.systemDefault() }
     val completedToday = tasks.count { task ->
