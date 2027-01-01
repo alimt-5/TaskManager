@@ -11,7 +11,6 @@ TaskManager is an Android app for managing to-do tasks and daily habits in one p
 - [Architecture](#architecture)
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
-- [Known limitations](#known-limitations)
 
 ## Why this app
 
