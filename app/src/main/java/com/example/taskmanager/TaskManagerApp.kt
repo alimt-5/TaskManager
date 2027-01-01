@@ -21,6 +21,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.example.taskmanager.tasks.presentation.screen.BackupScreen
 import com.example.taskmanager.tasks.presentation.screen.DashboardScreen
@@ -30,7 +31,7 @@ import com.example.taskmanager.tasks.presentation.screen.TaskListRoute
 
 private data class AppDestination(
     val label: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector
+    val icon: ImageVector
 )
 
 @Composable
