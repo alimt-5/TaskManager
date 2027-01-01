@@ -32,9 +32,9 @@ abstract class TaskDatabase : RoomDatabase() {
         }
 
         val MIGRATION_2_3 = object : Migration(2, 3) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("ALTER TABLE tasks ADD COLUMN completedAt INTEGER")
-                database.execSQL("""
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE tasks ADD COLUMN completedAt INTEGER")
+                db.execSQL("""
                     CREATE TABLE IF NOT EXISTS habits (
                         id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                         title TEXT NOT NULL,
@@ -43,7 +43,7 @@ abstract class TaskDatabase : RoomDatabase() {
                         colorArgb INTEGER NOT NULL
                     )
                 """.trimIndent())
-                database.execSQL("""
+                db.execSQL("""
                     CREATE TABLE IF NOT EXISTS habit_completions (
                         habitId INTEGER NOT NULL,
                         dateEpochDay INTEGER NOT NULL,
@@ -52,7 +52,7 @@ abstract class TaskDatabase : RoomDatabase() {
                         FOREIGN KEY(habitId) REFERENCES habits(id) ON UPDATE NO ACTION ON DELETE CASCADE
                     )
                 """.trimIndent())
-                database.execSQL("CREATE INDEX IF NOT EXISTS index_habit_completions_habitId ON habit_completions(habitId)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_habit_completions_habitId ON habit_completions(habitId)")
             }
         }
     }

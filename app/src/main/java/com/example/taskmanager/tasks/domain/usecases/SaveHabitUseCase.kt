@@ -1,4 +1,4 @@
-package com.example.taskmanager.tasks.domain.usecase
+package com.example.taskmanager.tasks.domain.usecases
 
 import com.example.taskmanager.tasks.domain.model.Habit
 import com.example.taskmanager.tasks.domain.repository.HabitRepository

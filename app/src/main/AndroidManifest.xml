@@ -27,14 +27,47 @@
 
         <receiver
             android:name=".tasks.data.widget.TaskManagerWidgetReceiver"
+            android:label="@string/task_widget_name"
             android:exported="false">
+
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
+
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/task_manager_widget_info" />
+
         </receiver>
 
+        <receiver
+            android:name=".tasks.data.widget.HabitOverviewWidgetReceiver"
+            android:label="@string/habit_widget_name"
+            android:exported="false">
+
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/habit_overview_widget_info" />
+
+        </receiver>
+
+        <receiver
+            android:name=".tasks.data.widget.WeeklyProgressWidgetReceiver"
+            android:label="@string/weekly_widget_name"
+            android:exported="false">
+
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/weekly_progress_widget_info" />
+
+        </receiver>
     </application>
 </manifest>
